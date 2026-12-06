@@ -1,0 +1,21 @@
+Follow this exact sequence every day so your Git history and docs/ stay clean:
+1. Start from a Clean Commit: Before writing any code for a new day, verify git status shows a clean working tree (previous day already committed).
+2. Build & Verify Only Today's Scope: Write today's feature and test it via curl or pytest. Do not start tomorrow's files yet.
+3. Preview & Sanity-Check the AI Doc (make doc-preview):
+	• Run make doc-preview DAY=2 TITLE="Smart Routing and Fallbacks".
+	• Read docs/day-02-smart-routing-and-fallbacks.md and append your actual MacBook Air M5 benchmark numbers (latency_ms, cache hit %, etc.).
+	• (If you are mid-way through a day and just want to study concepts early, use make doc-preview—it generates the Markdown without committing unfinished code.)
+4. Lock In the Day (make finish):
+	• Once today's tests pass and the doc looks right, run:bash
+make finish DAY=2 TITLE="Smart Routing and Fallbacks"
+Use code with caution.
+	• This runs your tests, regenerates the final diff-based doc, and creates a clean daily checkpoint commit in Git.
+
+
+    • Day 1: DAY=1 TITLE="Core Proxy and Streaming"
+	• Day 2: DAY=2 TITLE="Smart Routing and Fallbacks"
+	• Day 3: DAY=3 TITLE="Multi-Tenant Quotas and Caching"
+	• Day 4: DAY=4 TITLE="Guardrails and PII Scrubbing"
+	• Day 5: DAY=5 TITLE="Telemetry and Cost Attribution"
+	• Day 6: DAY=6 TITLE="Automated Eval and CI Gate"
+	• Day 7: DAY=7 TITLE="Chaos Testing and Postmortem"

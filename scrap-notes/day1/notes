@@ -1,0 +1,51 @@
+Test Standard JSON Completion (Non-Streaming)
+=============================================
+curl -s http://localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "X-Tenant-ID: team-search" \
+  -d '{"messages": [{"role": "user", "content": "Explain circuit breakers in 2 sentences."}]}' | python3 -m json.tool
+
+
+Test Streaming SSE (Server-Sent Events
+======================================
+curl -N http://localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"stream": true, "messages": [{"role": "user", "content": "Count from 1 to 5."}]}'
+
+curl -N http://localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"stream": true, "messages": [{"role": "user", "content": "Explain circuit breakers in 2 sentences."}]}'
+
+
+
+A 45-Minute "Break & Fix" Lab for Day 1 (Do This Before Day 2)
+
+Open your Day 1 files side-by-side and run these 4 targeted exercises on your MacBook Air M5:
+
+1. Trace One Request Line-by-Line (10 Mins)
+
+Open app/main.py -> app/core/schemas.py -> app/providers/ollama_client.py and trace what happens when your curl hits port 8000:
+• Ask yourself: What happens if I send "temperature": 5.0 in my curl JSON?
+• Try it: Run curl with "temperature": 5.0. FastAPI rejects it with a 422 Unprocessable Entity before it ever touches Ollama.
+• Concept learned: Edge Validation / Fail-Fast. schemas.py (le=2.0) protects downstream GPU compute from malformed payloads at the perimeter.
+
+2. Break Streaming to Feel Why TTFT Matters (10 Mins)
+
+In app/main.py, look at the if req.stream: block (StreamingResponse + aiter_bytes()).
+• Experiment: Compare two curl calls asking for a 150-word story—one with "stream": false and one with "stream": true (curl -N).
+• Observe: With "stream": false, your terminal freezes for several seconds while Ollama finishes Prefill + Decode, then dumps a wall of text. With "stream": true, words appear within ~200 ms (Time-To-First-Token).
+• Concept learned: Prefill vs. Decode latency and why zero-buffer SSE streaming (aiter_bytes) is mandatory for interactive AI UX.
+
+3. Force a Timeout Failure to See Cascading Fault Protection (10 Mins)
+
+Open app/core/config.py and temporarily change read_timeout_sec: float = 0.2 (200 milliseconds).
+• Experiment: Send a normal prompt to http://localhost:8000/v1/chat/completions.
+• Observe: Your gateway immediately catches httpx.ReadTimeout and returns HTTP 502 instead of hanging your client forever. (Change read_timeout_sec back to 15.0 afterward.)
+• Concept learned: Bounded Wait Times. In production, an upstream LLM API will occasionally hang for 60+ seconds. Without strict connect and read timeouts, hung requests pile up and crash your entire gateway.
+
+4. Delete & Rewrite One File From Memory (15 Mins)
+
+1. Rename app/providers/ollama_client.py to ollama_client.py.bak.
+2. Create a blank app/providers/ollama_client.py and rewrite ProviderClient from scratch—looking at the .bak file only when you get stuck.
+3. Run curl again to verify your version works, then delete .bak.
+• Concept learned: Rebuilding a 30-line module from scratch forces your brain to connect httpx.AsyncClient, connection Limits, Timeout, and async for chunk in resp.aiter_bytes() into permanent intuition.
